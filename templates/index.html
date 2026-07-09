@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>The 12th Men FAQ Bot</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #F5F6FA;
+            --surface: #FFFFFF;
+            --ink: #1F2333;
+            --ink-muted: #6B7280;
+            --accent: #4F5FFF;
+            --card-border: #16A394;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .page {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 48px 24px;
+        }
+
+        .eyebrow {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--accent);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            margin: 0 0 24px 0;
+        }
+
+        .ask-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        #questionInput {
+            flex: 1;
+            padding: 14px 16px;
+            border: 1px solid #E3E6ED;
+            border-radius: 10px;
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        #questionInput:focus {
+            border-color: var(--accent);
+        }
+
+        button {
+            padding: 14px 22px;
+            border: none;
+            border-radius: 10px;
+            background: var(--accent);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            font-size: 15px;
+            cursor: pointer;
+            transition: opacity 0.15s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: default;
+        }
+
+        .answer-card {
+            background: var(--surface);
+            border-left: 4px solid var(--card-border);
+            border-radius: 10px;
+            padding: 18px 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            display: none;
+        }
+
+        .answer-card.visible {
+            display: block;
+        }
+
+        .answer-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--ink-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 6px;
+        }
+
+        #answerBox {
+            margin: 0;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="eyebrow">● The 12th Men Assistant</div>
+        <h1>Ask The 12th Men anything</h1>
+
+        <div class="ask-bar">
+            <input type="text" id="questionInput" placeholder="Type your question...">
+            <button id="askButton" onclick="askQuestion()">Ask</button>
+        </div>
+
+        <div class="answer-card" id="answerCard">
+            <div class="answer-label">Answer</div>
+            <p id="answerBox"></p>
+        </div>
+    </div>
+
+    <script>
+        async function askQuestion() {
+            const question = document.getElementById("questionInput").value;
+            if (!question.trim()) return; // don't send empty questions
+
+            const button = document.getElementById("askButton");
+            button.disabled = true;
+            button.innerText = "Thinking...";
+
+            try {
+                const response = await fetch("/ask", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ question: question })
+                });
+
+                const data = await response.json();
+
+                document.getElementById("answerBox").innerText = data.answer;
+                document.getElementById("answerCard").classList.add("visible");
+            } catch (error) {
+                document.getElementById("answerBox").innerText = "Something went wrong. Please try again.";
+                document.getElementById("answerCard").classList.add("visible");
+            } finally {
+                button.disabled = false;
+                button.innerText = "Ask";
+            }
+        }
+    </script>
+</body>
+</html>
